@@ -6,6 +6,69 @@
   <link rel="stylesheet" href="estilos.css">
 </head>
 <body>
+  <script src="/socket.io/socket.io.js"></script>
+
+<script>
+  const socket = io();
+  const sala = "mortal-kombat-legends-ciega-de-nieve";
+
+  const chatMessages = document.getElementById("chat-messages");
+  const chatForm = document.getElementById("chat-form");
+  const chatInput = document.getElementById("chat-input");
+
+  let esAnfitrion = false;
+  const nombreAnonimo = "Anónimo " + Math.floor(Math.random() * 9999);
+
+  socket.emit("unirseSala", sala);
+
+  socket.on("asignadoAnfitrion", () => {
+    esAnfitrion = true;
+    agregarMensajeSistema("Eres el anfitrión de esta sala.");
+  });
+
+  socket.on("usuarioNormal", () => {
+    agregarMensajeSistema("Entraste como invitado anónimo.");
+  });
+
+  chatForm.addEventListener("submit", (event) => {
+    event.preventDefault();
+
+    const mensaje = chatInput.value.trim();
+
+    if (mensaje === "") {
+      return;
+    }
+
+    socket.emit("mensajeChat", {
+      sala: sala,
+      usuario: nombreAnonimo,
+      mensaje: mensaje
+    });
+
+    chatInput.value = "";
+  });
+
+  socket.on("mensajeChat", (data) => {
+    agregarMensaje(data.usuario, data.mensaje);
+  });
+
+  function agregarMensaje(usuario, mensaje) {
+    const nuevoMensaje = document.createElement("p");
+    nuevoMensaje.innerHTML = `<strong>${usuario}:</strong> ${mensaje}`;
+
+    chatMessages.appendChild(nuevoMensaje);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+
+  function agregarMensajeSistema(mensaje) {
+    const nuevoMensaje = document.createElement("p");
+    nuevoMensaje.innerHTML = `<strong>Sistema:</strong> ${mensaje}`;
+    nuevoMensaje.style.color = "#ffcc00";
+
+    chatMessages.appendChild(nuevoMensaje);
+    chatMessages.scrollTop = chatMessages.scrollHeight;
+  }
+</script>
   <!-- CHAT EN VIVO -->
   <div id="chat-container" style="margin-top: 50px;">
     <h2>Chat en vivo</h2>
