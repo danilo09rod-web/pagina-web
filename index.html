@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Banana Films</title>
+  <link rel="stylesheet" href="style.css">
+  <link rel="icon" href="banana.png" type="image/png">
+</head>
+<body>
+
+  <!-- Barra de Navegación -->
+  <nav class="navbar">
+    <div class="navbar-container">
+
+      <a href="index.html" class="logo">🍌 Banana Films</a>
+
+      <!-- Botón hamburguesa accesible -->
+      <button class="menu-hamburguesa" id="menu-btn" aria-label="Abrir menú" aria-expanded="false" aria-controls="menu">
+        &#9776;
+      </button>
+
+      <!-- Menú lateral -->
+      <div class="menu-desplegable" id="menu">
+        <ul class="navbar-links">
+          <li><a href="index.html">Inicio</a></li>
+        </ul>
+        <form action="javascript:void(0);" method="get" class="buscador" id="form-buscar">
+          <input type="text" name="query" placeholder="Buscar película..." id="search-input">
+          <button type="submit">Buscar</button>
+        </form>
+      </div>
+    </div>
+  </nav>
+
+  <header class="hero">
+    <h1>Películas Disponibles</h1>
+    <p>Elige una película y empieza tu Watch Party</p>
+  </header>
+
+  <main>
+    <div class="catalogo" id="catalogo">
+      <!-- Las películas se generarán aquí con JavaScript -->
+    </div>
+
+    <div id="resultados"></div>
+  </main>
+
+  <script src="peliculas.js"></script>
+  <script src="script.js"></script>
+</body>
+</html>

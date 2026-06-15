@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <title>Maleficio</title>
+  <link rel="stylesheet" href="estilos.css">
+</head>
+<body>
+  <!-- CHAT EN VIVO -->
+  <div id="chat-container" style="margin-top: 50px;">
+    <h2>Chat en vivo</h2>
+    <div id="chat-messages" style="height: 200px; overflow-y: auto; background: #111; padding: 10px; border-radius: 5px;"></div>
+    <form id="chat-form" style="display: flex; margin-top: 10px;">
+      <input type="text" id="chat-input" placeholder="Escribe un mensaje..." style="flex: 1; padding: 10px; border-radius: 5px; border: none; background: #222; color: white;">
+      <button type="submit" style="background-color: #ffcc00; color: black; padding: 10px; border: none; border-radius: 5px;">Enviar</button>
+    </form>
+  </div>
+
+  <!-- TÍTULO Y DETALLE DE LA PELÍCULA -->
+  <h1>Maleficio</h1>
+
+  <div class="detalle">
+    <img src="maleficio.jpg" alt="Maleficio" style="width: 200px; border-radius: 10px;">
+    <p><strong>Sinopsis:</strong> Ruo-nan (Hsuan-yen Tsai) se reúne con su hija, Dodo, tras salir de seis años de intensa terapia después de una serie de acontecimientos traumáticos. [...]</p>
+    <p><strong>Duración:</strong> 1h 50min</p>
+    <p><strong>Director:</strong> Kevin Ko</p>
+
+    <div class="servidores">
+      <p><strong>Ver en:</strong></p>
+      <button onclick="cambiarServidor()">Servidor Local</button>
+    </div>
+
+    <!-- Contenedor para el reproductor de video local -->
+    <div id="player-container" style="margin-top: 20px;">
+      <video id="player" width="100%" height="500" controls>
+       <iframe width="560" height="315" src="https://mixdrop.top/e/8l7j6donfw60mw" frameborder="0" allowfullscreen></iframe>
+        Tu navegador no soporta este formato de video.
+      </video>
+    </div>
+  </div>
+
+  <!-- Cargar Socket.IO -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="chat.js"></script>
+  <script>
+    const socket = io();
+    let esAnfitrion = false;
+    let video = document.getElementById('player');  // Video HTML5
+    let isReady = false;
+
+    // Unirse a la sala específica de la película
+    socket.emit('unirseSala', 'maleficio');
+
+    // Si este cliente es el anfitrión
+    socket.on('asignadoAnfitrion', () => {
+      esAnfitrion = true;
+      console.log("🎬 Eres el anfitrión de esta sala.");
+      agregarControlesDeReproduccion();
+    });
+
+    // Función para cambiar el video (solo anfitrión emite)
+    function cambiarServidor() {
+      if (esAnfitrion) {
+        socket.emit('reproducir', 'ole.mp4');
+      }
+    }
+
+    // Cuando el anfitrión cambia el servidor, los demás actualizan también
+    socket.on('reproducir', () => {
+      video.src = 'ole.mp4';
+      video.play();
+    });
+
+    // Función que maneja la pausa
+    socket.on('pausar', () => {
+      video.pause();  // Pausar el video
+    });
+
+    // Función que sincroniza el video
+    socket.on('sync', (tiempo) => {
+      const diferencia = Math.abs(video.currentTime - tiempo);
+      if (diferencia > 1) {
+        video.currentTime = tiempo;
+      }
+    });
+
+    // Crear los controles de reproducción (solo anfitrión)
+    function agregarControlesDeReproduccion() {
+      const contenedor = document.createElement('div');
+      contenedor.style.marginTop = '20px';
+
+      const btnPlay = document.createElement('button');
+      btnPlay.textContent = '▶ Reproducir';
+      btnPlay.style.marginRight = '10px';
+      btnPlay.onclick = () => {
+        socket.emit('reproducir');
+      };
+
+      const btnPause = document.createElement('button');
+      btnPause.textContent = '⏸ Pausar';
+      btnPause.onclick = () => {
+        socket.emit('pausar');
+      };
+
+      contenedor.appendChild(btnPlay);
+      contenedor.appendChild(btnPause);
+      document.querySelector('.detalle').appendChild(contenedor);
+
+      // Enviar sincronización cada 5 segundos
+      setInterval(() => {
+        if (esAnfitrion && video.paused === false) {
+          socket.emit('sync', video.currentTime);
+        }
+      }, 5000);
+    }
+
+    // Esconder el reproductor y los controles para los usuarios no anfitriones
+    if (!esAnfitrion) {
+      const controls = document.getElementById('player-container');
+      controls.style.display = 'none';  // Esconde el reproductor
+    }
+  </script>
+</body>
+</html>
