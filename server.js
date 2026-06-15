@@ -33,8 +33,11 @@ io.on("connection", (socket) => {
   });
 
   socket.on("mensajeChat", (data) => {
-    io.to(data.sala).emit("mensajeChat", data.mensaje);
+  io.to(data.sala).emit("mensajeChat", {
+    usuario: data.usuario,
+    mensaje: data.mensaje
   });
+});
 
   socket.on("reproducir", (sala) => {
     socket.to(sala).emit("reproducir");
